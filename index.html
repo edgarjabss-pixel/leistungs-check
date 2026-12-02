@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6b6a">
 <title>Leistungs-Check – Medic Care</title>
 <style>
   /* Medic-Care-Farben (aus dem Original-Logo) */
@@ -28,14 +29,79 @@
   button:disabled { opacity:.6; cursor:wait; }
   .blattrahmen { min-width:0; }
   @media screen and (max-width:1180px) { .app { grid-template-columns:300px minmax(0,1fr); gap:16px; padding:14px; } }
+  /* --- Bedienung allgemein --- */
+  legend .nr { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--mc); color:#fff; font-size:11px; margin-right:7px; vertical-align:1px; }
+  legend small { font-weight:400; color:var(--grau); margin-left:4px; }
+  .anpassen { border:1px solid #d5e3e1; border-radius:10px; padding:8px 12px; margin:0 0 10px; font-size:13px; }
+  .anpassen summary, .standort summary { cursor:pointer; font-weight:600; list-style-position:outside; }
+  .anpassen summary span { font-weight:400; color:var(--grau); }
+  .anpassen #auswahl { margin-top:6px; }
+  .aktion { display:flex; gap:8px; }
+  .aktion .zweit { display:none; }
+  .pdfhint { margin:8px 0 0; }
+  #pdfKnopf.bereit { background:#0f7a43; }
+  .standortleiste { max-width:210mm; margin:0 auto 8px; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; color:var(--grau); }
+  #stFertig { margin:10px 0 4px; }
+  .standortleiste button { width:auto; background:none; color:var(--mc); font-weight:600; padding:4px 0; font-size:13px; text-decoration:underline; }
+  .topbar { display:none; }
+  #vorschauAnfang, #standort { scroll-margin-top:72px; }
+  #toast { position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); background:#1d2b2b; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:60; max-width:90vw; text-align:center; }
+  #toast.an { opacity:1; transform:translate(-50%,0); }
+  .lade { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.5); border-top-color:#fff; border-radius:50%; animation:dreh .8s linear infinite; vertical-align:-2px; margin-right:8px; }
+  @keyframes dreh { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .lade { animation:none; } #toast { transition:none; } }
+
+  /* --- Blatt am Handy: lesbar umbrechen statt verkleinern (PDF bleibt A4) --- */
+  .blatt.mobil { width:auto; font-size:14.5px; border-radius:14px; overflow:hidden; }
+  .blatt.mobil .kopf { flex-direction:column-reverse; align-items:flex-start; padding:18px 18px 16px; gap:14px; }
+  .blatt.mobil .kopf h2 { font-size:26px; }
+  .blatt.mobil .kopf .logo { height:64px; padding:6px 10px; }
+  .blatt.mobil .inhalt { padding:16px; }
+  .blatt.mobil .fuer, .blatt.mobil .seitenumbruch { display:none; }
+  .blatt.mobil .blick, .blatt.mobil .reihe { grid-template-columns:minmax(0,1fr); }
+  .blatt.mobil .reihe { gap:10px; margin-bottom:10px; }
+  .blatt.mobil .zeile .t, .blatt.mobil .zeile .b { font-size:14px; }
+  .blatt.mobil .zeile .b { white-space:normal; text-align:right; }
+  .blatt.mobil .zuerst li { font-size:15px; align-items:flex-start; }
+  .blatt.mobil .karte h5 { font-size:16px; }
+  .blatt.mobil .karte li { font-size:14px; }
+  .blatt.mobil .fuss { flex-direction:column; align-items:flex-start; }
+  .blatt.mobil h3.abschnitt { font-size:17px; margin-top:18px; }
+
+  /* --- Handy --- */
   @media screen and (max-width:700px) {
-    .app { grid-template-columns:1fr; padding:10px; gap:12px; } form { position:static; padding:14px; }
-    #pdfKnopf { position:fixed; left:12px; right:12px; bottom:12px; width:auto; z-index:50; padding:14px; font-size:16px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-    #pdfHinweis { display:none; }
-    .app { padding-bottom:80px; }
-    .opts label { font-size:15px; padding:7px 13px; }
+    body { background:#eef3f2; }
+    .topbar { display:flex; position:sticky; top:0; z-index:45; background:var(--mc); color:#fff; padding:calc(10px + env(safe-area-inset-top)) 16px 10px; align-items:center; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+    .topbar b { font-size:17px; display:block; }
+    .topbar span { font-size:12px; opacity:.85; }
+    .topbar button { width:auto; background:rgba(255,255,255,.16); font-size:18px; padding:8px 12px; border-radius:10px; }
+    .app { grid-template-columns:minmax(0,1fr); padding:12px 12px calc(96px + env(safe-area-inset-bottom)); gap:6px; }
+    form { position:static; padding:0; background:none; box-shadow:none; }
+    form > h1, form > .hint { display:none; }
+    fieldset.frage { background:#fff; border-radius:16px; padding:14px; margin:0 0 10px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+    fieldset.frage legend { float:left; width:100%; font-size:15px; margin-bottom:10px; }
+    fieldset.frage .opts { clear:both; }
+    .opts { gap:8px; }
+    .opts label { font-size:16px; padding:10px 16px; min-height:44px; display:inline-flex; align-items:center; }
+    .pg .opts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .pg .opts label:first-child { grid-column:1/-1; }
+    .drei .opts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .pg .opts label, .drei .opts label { justify-content:center; text-align:center; padding:10px 6px; line-height:1.2; border-radius:12px; }
+    .sit .opts { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+    .sit .opts label { border-radius:12px; justify-content:space-between; }
+    .sit .opts label::after { content:""; width:20px; height:20px; border:2px solid #c9d8d6; border-radius:6px; flex:none; margin-left:10px; }
+    .sit .opts label:has(input:checked)::after { content:"✓"; border-color:#fff; color:#fff; font-weight:700; font-size:13px; display:grid; place-items:center; }
+    .anpassen, .standort { background:#fff; border:0; border-radius:16px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); font-size:15px; }
+    .anpassen #auswahl label { font-size:15px; padding:6px 0; }
+    .standort input, .standort select { font-size:16px; padding:10px; }
+    .aktion { position:fixed; left:0; right:0; bottom:0; z-index:50; background:#fff; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -2px 12px rgba(0,0,0,.12); }
+    .aktion button { padding:15px 10px; font-size:16px; border-radius:12px; }
+    .aktion .zweit { display:block; flex:0 0 36%; background:var(--mc-hell); color:var(--mc-dunkel); }
+    .pdfhint { display:none; }
+    .standortleiste { font-size:13px; padding:4px 4px 0; }
+    #toast { bottom:calc(92px + env(safe-area-inset-bottom)); }
   }
-  #pdfFertig { display:none; margin-top:8px; background:#fff; color:var(--mc); border:2px solid var(--mc); }
+
   .standort { border:1px solid #d5e3e1; border-radius:10px; padding:8px 12px; margin:0 0 14px; font-size:13px; }
   .standort summary { cursor:pointer; font-weight:600; }
   .standort summary span { font-weight:400; color:var(--grau); }
@@ -108,12 +174,16 @@
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div><b>Leistungs-Check</b><span id="tbFirma"></span></div>
+  <button type="button" id="tbStandort" aria-label="Eigenen Standort einstellen">⚙️</button>
+</header>
 <div class="app">
 <form id="f" onsubmit="return false">
   <h1>Leistungs-Check</h1>
   <p class="hint">Nur anklicken, keine Namen. Es wird nichts gespeichert.</p>
 
-  <fieldset><legend>Pflegegrad</legend><div class="opts">
+  <fieldset class="frage pg"><legend><span class="nr">1</span>Pflegegrad</legend><div class="opts">
     <label><input type="radio" name="pg" value="0" checked>keiner / beantragt</label>
     <label><input type="radio" name="pg" value="1">1</label>
     <label><input type="radio" name="pg" value="2">2</label>
@@ -122,49 +192,57 @@
     <label><input type="radio" name="pg" value="5">5</label>
   </div></fieldset>
 
-  <fieldset><legend>Versicherung</legend><div class="opts">
+  <fieldset class="frage drei"><legend><span class="nr">2</span>Versicherung</legend><div class="opts">
     <label><input type="radio" name="vers" value="gkv" checked>gesetzlich</label>
     <label><input type="radio" name="vers" value="pkv">privat</label>
     <label><input type="radio" name="vers" value="bh">privat + Beihilfe</label>
   </div></fieldset>
 
-  <fieldset><legend>Wer pflegt?</legend><div class="opts">
+  <fieldset class="frage drei"><legend><span class="nr">3</span>Wer pflegt?</legend><div class="opts">
     <label><input type="radio" name="wer" value="ang" checked>Angehörige</label>
     <label><input type="radio" name="wer" value="dienst">Pflegedienst</label>
     <label><input type="radio" name="wer" value="beide">beides</label>
   </div></fieldset>
 
-  <fieldset><legend>Situation (bestimmt „Jetzt zuerst“)</legend><div class="opts">
+  <fieldset class="frage sit"><legend><span class="nr">4</span>Situation <small>mehrere möglich · optional</small></legend><div class="opts">
     <label><input type="checkbox" name="s" value="allein">wohnt allein</label>
     <label><input type="checkbox" name="s" value="kh">kommt aus dem Krankenhaus</label>
-    <label><input type="checkbox" name="s" value="vo">ärztl. Verordnung (Behandlungspflege)</label>
+    <label><input type="checkbox" name="s" value="vo">ärztliche Verordnung</label>
     <label><input type="checkbox" name="s" value="pause">Angehörige brauchen Pause</label>
-    <label><input type="checkbox" name="s" value="wohnung">Wohnung schwierig (Bad, Treppe)</label>
+    <label><input type="checkbox" name="s" value="wohnung">Bad / Treppe schwierig</label>
     <label><input type="checkbox" name="s" value="schlechter">Zustand verschlechtert</label>
   </div></fieldset>
 
-  <fieldset><legend>Steht ihm zu (abwählbar)</legend><div id="auswahl"></div></fieldset>
+  <details class="anpassen">
+    <summary>Leistungen ein- und ausblenden <span id="anzahl"></span></summary>
+    <div id="auswahl"></div>
+  </details>
 
   <details id="standort" class="standort">
     <summary>⚙️ Eigener Standort <span id="stOrt"></span></summary>
-    <p class="hint">Einmal ausfüllen – wird nur auf diesem Rechner gespeichert.</p>
-    <label>Firma<input data-st="firma"></label>
-    <label>Straße + Hausnr.<input data-st="strasse"></label>
+    <p class="hint">Einmal ausfüllen – wird nur auf diesem Gerät gespeichert und steht dann auf jedem Blatt.</p>
+    <label>Firma<input data-st="firma" autocomplete="organization"></label>
+    <label>Straße + Hausnr.<input data-st="strasse" autocomplete="street-address"></label>
     <label>PLZ + Ort<input data-st="ort"></label>
-    <label>Telefon<input data-st="tel"></label>
-    <label>E-Mail<input data-st="mail"></label>
+    <label>Telefon<input data-st="tel" type="tel" autocomplete="tel"></label>
+    <label>E-Mail<input data-st="mail" type="email" autocomplete="email"></label>
     <label>Pflegestützpunkt (Stadt/Kreis)<input data-st="psp"></label>
     <label>Bundesland<select data-st="land">
       <option>Niedersachsen</option><option>anderes Bundesland</option></select></label>
     <label>Logo (PNG/JPG)<input type="file" id="logoDatei" accept="image/*"></label>
+    <button type="button" class="klein" id="stFertig">✓ Fertig</button>
     <button type="button" class="klein" id="stReset">Auf Medic Care Osnabrück zurücksetzen</button>
   </details>
 
-  <button type="button" id="pdfKnopf">PDF erstellen</button>
-  <button type="button" id="pdfFertig">📄 PDF fertig – jetzt speichern / teilen</button>
-  <p class="hint" style="margin-top:8px" id="pdfHinweis">Die PDF wird erstellt und gespeichert. Am Handy: speichern oder direkt per WhatsApp schicken.</p>
+  <div class="aktion" id="aktion">
+    <button type="button" id="vorschauKnopf" class="zweit">Vorschau</button>
+    <button type="button" id="pdfKnopf">PDF erstellen</button>
+  </div>
+  <p class="hint pdfhint" id="pdfHinweis">Erstellt eine PDF zum Speichern oder Weiterschicken.</p>
 </form>
 
+<div class="vorschau">
+<div class="standortleiste" id="vorschauAnfang"><span>Vorschau · im Namen von <b id="slFirma"></b></span><button type="button" id="slAendern">ändern</button></div>
 <div class="blattrahmen"><div class="blatt" id="blatt">
   <div class="kopf">
     <div>
@@ -176,6 +254,8 @@
   </div>
   <div class="inhalt" id="inhalt"></div>
 </div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 </div>
 
 <script>
@@ -348,6 +428,8 @@ function render() {
   document.getElementById("auswahl").innerHTML = passend.map(b =>
     `<label><input type="checkbox" data-id="${b.id}" ${abgewaehlt.has(b.id)?"":"checked"}> ${b.ic} ${b.titel}${b.wichtig(x)?" ★":""}</label>`).join("");
   const zeigen = passend.filter(b => !abgewaehlt.has(b.id));
+  document.getElementById("anzahl").textContent = `(${zeigen.length} von ${passend.length})`;
+  document.getElementById("vorschauKnopf").textContent = `Vorschau (${zeigen.length})`;
   const top = zeigen.filter(b => b.wichtig(x));
 
   const versT = {gkv:"gesetzlich versichert", pkv:"privat versichert", bh:"privat + Beihilfe"}[x.vers];
@@ -358,6 +440,8 @@ function render() {
   document.getElementById("untertitel").textContent = "Leistungen der Pflegeversicherung"+(NDS()?" in Niedersachsen":"")+", einfach erklärt";
   document.getElementById("logo").src = ST.logo;
   document.getElementById("stOrt").textContent = "– " + (ST.ort||ST.firma);
+  document.getElementById("slFirma").textContent = ST.firma || "–";
+  document.getElementById("tbFirma").textContent = ST.firma || "";
   let h = `<p class="fuer">Für: ________________________________</p>`;
 
   // 1) Jetzt zuerst
@@ -397,70 +481,94 @@ f.addEventListener("change", e => {
   if (e.target.dataset.id) e.target.checked ? abgewaehlt.delete(e.target.dataset.id) : abgewaehlt.add(e.target.dataset.id);
   render();
 });
-// ===== PDF: als Datei-Link (claude.ai) direkt herunterladen, als lokale Datei über das Druckfenster =====
-let DL = null;
-if (window.claude && window.claude.use) window.claude.use("downloads").then(d => {
-  DL = d;
-  if (DL) document.getElementById("pdfHinweis").textContent = "Die PDF wird direkt heruntergeladen.";
-}).catch(() => {});
-const ladeSkript = src => new Promise((ok, fehler) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fehler; document.head.appendChild(s); });
+// ===== Bedienung =====
+const $ = id => document.getElementById(id);
+const istHandy = () => matchMedia("(max-width:700px)").matches;
+let toastZeit;
+function toast(text) { const el = $("toast"); el.textContent = text; el.classList.add("an"); clearTimeout(toastZeit); toastZeit = setTimeout(() => el.classList.remove("an"), 2600); }
+
+// Blatt: am Handy lesbar umbrechen, sonst A4 auf Fensterbreite verkleinern
+const rahmen = document.querySelector(".blattrahmen"), blatt = $("blatt");
+function blattAnpassen() {
+  const m = istHandy(); blatt.classList.toggle("mobil", m);
+  blatt.style.zoom = m ? "" : Math.min(1, rahmen.clientWidth / 794).toFixed(3);
+}
+new ResizeObserver(blattAnpassen).observe(rahmen);
+
+// Standort öffnen (Zahnrad oben, „ändern“ an der Vorschau)
+function standortOeffnen() { const d = $("standort"); d.open = true; d.scrollIntoView({ behavior:"smooth", block:"start" }); setTimeout(() => d.querySelector("input").focus({ preventScroll:true }), 400); }
+$("tbStandort").addEventListener("click", standortOeffnen);
+$("slAendern").addEventListener("click", standortOeffnen);
+$("stFertig").addEventListener("click", () => { $("standort").open = false; toast("Standort gespeichert"); });
+$("vorschauKnopf").addEventListener("click", () => $("vorschauAnfang").scrollIntoView({ behavior:"smooth", block:"start" }));
+
+// ===== PDF =====
+let DL = null;   // im Claude-Link: Download über die Plattform
+if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { DL = d; }).catch(() => {});
+const PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+let libLaden = null;
+const ladeLib = () => libLaden || (libLaden = new Promise((ok, fehler) => {
+  if (window.html2pdf) return ok();
+  const s = document.createElement("script"); s.src = PDF_LIB; s.onload = ok;
+  s.onerror = () => { libLaden = null; fehler(new Error("offline")); }; document.head.appendChild(s);
+}));
+setTimeout(() => ladeLib().catch(() => {}), 1500);   // schon vorladen, damit der Klick schnell ist
+
 async function pdfBauen() {
-  if (!window.html2pdf) await ladeSkript("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js");
-  // lose Kopie ohne Schatten/Zoom – html2pdf setzt sie selbst links oben, so verrutscht nichts
-  const kopie = document.getElementById("blatt").cloneNode(true);
+  await ladeLib();
+  // lose A4-Kopie (ohne Handy-Umbruch/Zoom) – html2pdf setzt sie selbst links oben
+  const kopie = blatt.cloneNode(true);
+  kopie.classList.remove("mobil");
   kopie.style.cssText = "box-shadow:none;margin:0;width:210mm";
   return html2pdf().set({
     margin: [8, 0, 10, 0],
-    image: { type: "jpeg", quality: 0.95 },
-    html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+    image: { type: "jpeg", quality: 0.92 },
+    html2canvas: { scale: istHandy() ? 1.5 : 2, useCORS: true, backgroundColor: "#ffffff" },
     jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
     pagebreak: { mode: ["css"], avoid: [".reihe", ".zuerst", ".fuss", ".gruppe", ".hinweis"] },
   }).from(kopie).outputPdf("blob");
 }
 const dateiname = () => "Leistungsuebersicht_" + new Date().toLocaleDateString("de-DE").replace(/\./g, "-") + ".pdf";
-let fertigeDatei = null;
 const kannTeilen = f => { try { return matchMedia("(pointer:coarse)").matches && !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
 
-document.getElementById("pdfKnopf").addEventListener("click", async () => {
-  const knopf = document.getElementById("pdfKnopf"), hinweis = document.getElementById("pdfHinweis"), fertig = document.getElementById("pdfFertig");
-  fertig.style.display = "none";
-  knopf.disabled = true; knopf.textContent = "PDF wird erstellt …";
+let fertigeDatei = null, laeuft = false;
+function knopfZustand(z) {
+  const k = $("pdfKnopf");
+  k.disabled = z === "laeuft";
+  k.classList.toggle("bereit", z === "bereit");
+  k.innerHTML = z === "laeuft" ? '<span class="lade"></span>Wird erstellt …' : z === "bereit" ? "📤 PDF teilen / speichern" : "PDF erstellen";
+}
+async function teilen() {
+  try { await navigator.share({ files: [fertigeDatei], title: "Leistungsübersicht" }); }
+  catch (e) { if (e.name !== "AbortError") window.open(URL.createObjectURL(fertigeDatei), "_blank"); }
+}
+$("pdfKnopf").addEventListener("click", async () => {
+  if (laeuft) return;
+  if (fertigeDatei) return teilen();            // zweiter Tipp am Handy: Teilen-Menü (WhatsApp, Dateien …)
+  laeuft = true; knopfZustand("laeuft");
   try {
     const blob = await pdfBauen();
-    if (DL) {                                   // im Claude-Link
+    if (DL) {
       await DL.save({ filename: dateiname(), data: blob });
-      hinweis.textContent = "PDF gespeichert.";
+      knopfZustand("frei"); toast("PDF gespeichert");
     } else {
       const datei = new File([blob], dateiname(), { type: "application/pdf" });
-      if (kannTeilen(datei)) {                  // Handy: eigener Tipp nötig, dann Teilen-Menü (Speichern, WhatsApp …)
-        fertigeDatei = datei; fertig.style.display = "block";
-        knopf.textContent = "PDF erstellen";
-        if (matchMedia("(max-width:700px)").matches) { knopf.style.display = "none"; fertig.style.cssText = "display:block;position:fixed;left:12px;right:12px;bottom:12px;width:auto;z-index:51;padding:14px;font-size:16px;background:#fff"; }
-      } else {                                  // Computer: direkt herunterladen
+      if (kannTeilen(datei)) { fertigeDatei = datei; knopfZustand("bereit"); toast("PDF ist fertig – jetzt teilen oder speichern"); }
+      else {
         const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = dateiname();
         document.body.appendChild(a); a.click(); a.remove();
-        hinweis.textContent = "PDF wurde heruntergeladen.";
+        knopfZustand("frei"); toast("PDF wurde heruntergeladen");
       }
     }
   } catch (e) {
-    if (!DL && !window.html2pdf) { window.print(); }   // ohne Internet: Druckfenster
-    else hinweis.textContent = e && e.code === "declined" ? "Download abgebrochen." : "PDF ging nicht. Bitte nochmal versuchen.";
+    knopfZustand("frei");
+    if (e && e.message === "offline" && !DL) window.print();
+    else toast(e && e.code === "declined" ? "Download abgebrochen" : "Das hat nicht geklappt – bitte nochmal tippen");
   }
-  knopf.disabled = false; if (knopf.textContent !== "PDF erstellen") knopf.textContent = "PDF erstellen";
-});
-document.getElementById("pdfFertig").addEventListener("click", async () => {
-  if (!fertigeDatei) return;
-  try { await navigator.share({ files: [fertigeDatei], title: "Leistungsübersicht" }); }
-  catch (e) { if (e.name !== "AbortError") window.open(URL.createObjectURL(fertigeDatei), "_blank"); }
-  const fertig = document.getElementById("pdfFertig"), knopf = document.getElementById("pdfKnopf");
-  fertig.style.cssText = ""; fertig.style.display = "none"; knopf.style.display = "";
+  laeuft = false;
 });
 // Auswahl geändert → alte PDF verwerfen
-document.getElementById("f").addEventListener("change", () => { fertigeDatei = null; const fe = document.getElementById("pdfFertig"); fe.style.cssText = ""; fe.style.display = "none"; document.getElementById("pdfKnopf").style.display = ""; });
-
-// Blatt am Bildschirm auf die verfügbare Breite verkleinern (Druck/PDF bleiben A4)
-const rahmen = document.querySelector(".blattrahmen"), blatt = document.getElementById("blatt");
-new ResizeObserver(() => { blatt.style.zoom = Math.min(1, rahmen.clientWidth / 794).toFixed(3); }).observe(rahmen);
+$("f").addEventListener("change", e => { if (e.target.dataset.st !== undefined || e.target.id === "logoDatei") return; if (fertigeDatei) { fertigeDatei = null; knopfZustand("frei"); } });
 
 stFormular();
 render();
